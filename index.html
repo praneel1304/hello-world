@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechnoBridge AI Ad Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-white">TB</div>
+        <div>
+          <h1 class="font-semibold text-lg leading-tight">TechnoBridge Ad Studio</h1>
+          <p class="text-xs text-slate-400">Hinjawadi, Pune • Automated Content & Scheduling</p>
+        </div>
+      </div>
+      <button id="settingsToggle" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 transition">
+        Configure URLs
+      </button>
+    </div>
+
+    <!-- Collapsible Config Bar (Saved in browser localStorage) -->
+    <div id="settingsPanel" class="hidden border-t border-slate-800 bg-slate-900 px-4 py-4">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">n8n Webhook URL (POST)</label>
+          <input id="webhookUrl" type="url" placeholder="https://myinstance1304.app.n8n.cloud/webhook/..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Google Sheet Published CSV URL (Queue Preview)</label>
+          <input id="sheetCsvUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/.../pub?gid=...&single=true&output=csv"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+      </div>
+      <div class="max-w-6xl mx-auto mt-3 flex justify-end">
+        <button id="saveConfigBtn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium px-4 py-2 rounded-lg transition">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+    <!-- Left Column: Ad Creation Form (5 cols) -->
+    <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 h-fit">
+      <h2 class="text-base font-semibold mb-1">Create New Post</h2>
+      <p class="text-xs text-slate-400 mb-5">Trigger the n8n AI pipeline to generate copy, visual prompt, and schedule.</p>
+
+      <form id="adForm" class="space-y-4">
+        <!-- Platform & Course Track -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Platform</label>
+            <select id="platform" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+              <option value="Instagram">Instagram</option>
+              <option value="LinkedIn">LinkedIn</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Course Track</label>
+            <select id="courseTrack" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+              <option value="Generative & Agentic AI (4-Month)">Gen & Agentic AI (4M)</option>
+              <option value="AI Generalist No-Code (2-Month)">AI Generalist (2M)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Topic / Prompt -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Topic / Angle *</label>
+          <textarea id="prompt" rows="3" required
+            placeholder="e.g. Why freshers with deployed RAG & n8n agents beat basic ChatGPT wrapper resumes..."
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <!-- Optional Preferred Caption -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Preferred Caption <span class="text-slate-500">(Optional)</span></label>
+          <textarea id="caption" rows="2"
+            placeholder="Leave blank to let Gemini write the hook and caption automatically"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+
+        <!-- Optional Schedule Date & Time -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Schedule Date <span class="text-slate-500">(Optional)</span></label>
+            <input id="scheduleDate" type="date"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Time (IST) <span class="text-slate-500">(Default 18:00)</span></label>
+            <input id="scheduleTime" type="time"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Optional Custom Image Upload -->
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Custom Creative / Reference Image <span class="text-slate-500">(Optional)</span></label>
+          <input id="imageFile" type="file" accept="image/*"
+            class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700" />
+          <div id="imagePreviewBox" class="hidden mt-3 relative">
+            <img id="imagePreview" class="w-full max-h-48 object-cover rounded-lg border border-slate-700" />
+            <button type="button" id="clearImageBtn" class="absolute top-2 right-2 bg-slate-950/80 text-xs px-2 py-1 rounded text-red-400 hover:text-red-300">
+              Remove
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit Button & Status Banner -->
+        <button id="submitBtn" type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium py-2.5 rounded-xl text-sm transition">
+          Generate & Schedule Ad
+        </button>
+
+        <div id="statusBanner" class="hidden text-xs p-3 rounded-lg border"></div>
+      </form>
+    </section>
+
+    <!-- Right Column: Scheduled Queue Preview (7 cols) -->
+    <section class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h2 class="text-base font-semibold">Scheduled & Recent Queue</h2>
+          <p class="text-xs text-slate-400">Live preview synced from your Google Sheet</p>
+        </div>
+        <button id="refreshQueueBtn" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 transition">
+          Refresh Queue
+        </button>
+      </div>
+
+      <div id="queueContainer" class="space-y-3">
+        <div class="text-sm text-slate-400 border border-dashed border-slate-800 rounded-xl p-8 text-center">
+          Click <strong class="text-slate-200">Configure URLs</strong> at the top right and paste your published Google Sheet CSV link to view your scheduled queue.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // --- 1. Load & Save Config in localStorage ---
+    const webhookInput = document.getElementById('webhookUrl');
+    const sheetCsvInput = document.getElementById('sheetCsvUrl');
+    const settingsPanel = document.getElementById('settingsPanel');
+
+    webhookInput.value = localStorage.getItem('tb_webhook_url') || 'https://myinstance1304.app.n8n.cloud/webhook-test/your-path';
+    sheetCsvInput.value = localStorage.getItem('tb_sheet_csv_url') || '';
+
+    document.getElementById('settingsToggle').addEventListener('click', () => {
+      settingsPanel.classList.toggle('hidden');
+    });
+
+    document.getElementById('saveConfigBtn').addEventListener('click', () => {
+      localStorage.setItem('tb_webhook_url', webhookInput.value.trim());
+      localStorage.setItem('tb_sheet_csv_url', sheetCsvInput.value.trim());
+      settingsPanel.classList.add('hidden');
+      loadQueue();
+    });
+
+    // --- 2. Image Preview Handler ---
+    const imageFileInput = document.getElementById('imageFile');
+    const imagePreviewBox = document.getElementById('imagePreviewBox');
+    const imagePreview = document.getElementById('imagePreview');
+
+    imageFileInput.addEventListener('change', () => {
+      const file = imageFileInput.files[0];
+      if (!file) return;
+      imagePreview.src = URL.createObjectURL(file);
+      imagePreviewBox.classList.remove('hidden');
+    });
+
+    document.getElementById('clearImageBtn').addEventListener('click', () => {
+      imageFileInput.value = '';
+      imagePreviewBox.classList.add('hidden');
+    });
+
+    // --- 3. Submit Form to n8n Webhook ---
+    const adForm = document.getElementById('adForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBanner = document.getElementById('statusBanner');
+
+    function showStatus(msg, isError = false) {
+      statusBanner.textContent = msg;
+      statusBanner.className = `text-xs p-3 rounded-lg border ${
+        isError
+          ? 'bg-red-950/60 border-red-800 text-red-300'
+          : 'bg-emerald-950/60 border-emerald-800 text-emerald-300'
+      }`;
+      statusBanner.classList.remove('hidden');
+    }
+
+    adForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = webhookInput.value.trim();
+      if (!url) {
+        showStatus('Please configure your n8n Webhook URL first.', true);
+        settingsPanel.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending to n8n Agent...';
+      statusBanner.classList.add('hidden');
+
+      try {
+        const formData = new FormData();
+        const platform = document.getElementById('platform').value;
+        const track = document.getElementById('courseTrack').value;
+        const rawPrompt = document.getElementById('prompt').value.trim();
+        const caption = document.getElementById('caption').value.trim();
+        const sDate = document.getElementById('scheduleDate').value;
+        const sTime = document.getElementById('scheduleTime').value;
+
+        // Combine track & schedule hints cleanly into prompt so n8n's AI Agent reads them effortlessly
+        let fullPrompt = `[Track: ${track}] ${rawPrompt}`;
+        if (sDate || sTime) {
+          fullPrompt += ` (Schedule for: ${sDate || 'today'} ${sTime || '18:00'} IST)`;
+        }
+
+        formData.append('platform', platform);
+        formData.append('course_track', track);
+        formData.append('prompt', fullPrompt);
+        if (caption) formData.append('caption', caption);
+        if (sDate) formData.append('scheduled_date', sDate);
+        if (sTime) formData.append('scheduled_time', sTime);
+        if (imageFileInput.files[0]) {
+          formData.append('image', imageFileInput.files[0]);
+        }
+
+        const res = await fetch(url, { method: 'POST', body: formData });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        showStatus('Sent to n8n! Your ad is being generated and scheduled.');
+        adForm.reset();
+        imagePreviewBox.classList.add('hidden');
+        setTimeout(loadQueue, 4000);
+      } catch (err) {
+        showStatus(`Failed to reach n8n Webhook (${err.message}). Make sure the workflow is active or in test-listen mode.`, true);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Generate & Schedule Ad';
+      }
+    });
+
+    // --- 4. Parse & Render Google Sheet CSV Queue ---
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], next = text[i + 1];
+        if (c === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+        else if (c === '"') { inQuotes = !inQuotes; }
+        else if (c === ',' && !inQuotes) { row.push(cell); cell = ''; }
+        else if ((c === '\n' || c === '\r') && !inQuotes) {
+          if (cell !== '' || row.length > 0) { row.push(cell); rows.push(row); }
+          row = []; cell = '';
+          if (c === '\r' && next === '\n') i++;
+        } else { cell += c; }
+      }
+      if (cell !== '' || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    async function loadQueue() {
+      const csvUrl = sheetCsvInput.value.trim();
+      const container = document.getElementById('queueContainer');
+      if (!csvUrl) return;
+
+      container.innerHTML = `<p class="text-xs text-slate-400">Loading latest rows from Google Sheets...</p>`;
+      try {
+        const res = await fetch(`${csvUrl}&t=${Date.now()}`);
+        const text = await res.text();
+        const rows = parseCSV(text);
+        if (rows.length <= 1) {
+          container.innerHTML = `<p class="text-xs text-slate-400">No scheduled posts found yet.</p>`;
+          return;
+        }
+
+        const headers = rows[0].map(h => h.trim().toLowerCase());
+        const recent = rows.slice(1).reverse().slice(0, 10);
+
+        container.innerHTML = recent.map(r => {
+          const getCol = (kw) => {
+            const idx = headers.findIndex(h => h.includes(kw));
+            return idx !== -1 ? (r[idx] || '').trim() : '';
+          };
+          const caption = getCol('caption') || r[1] || 'Untitled Post';
+          const sched = getCol('sched') || getCol('ist') || r[4] || 'Pending';
+          const driveLink = r.find(c => c.includes('drive.google.com')) || '';
+          const mediaPrompt = getCol('prompt') || r[6] || '';
+
+          return `
+            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 transition">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800/60">
+                  ${sched}
+                </span>
+                ${driveLink ? `<a href="${driveLink}" target="_blank" class="text-xs text-blue-400 hover:underline">View Creative ↗</a>` : ''}
+              </div>
+              <p class="text-sm text-slate-200 whitespace-pre-line line-clamp-3">${caption}</p>
+              ${mediaPrompt ? `<p class="text-xs text-slate-500 mt-2 truncate">Visual: ${mediaPrompt}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<p class="text-xs text-red-400">Could not load Sheet CSV. Make sure the sheet is published to web as CSV.</p>`;
+      }
+    }
+
+    document.getElementById('refreshQueueBtn').addEventListener('click', loadQueue);
+    if (sheetCsvInput.value) loadQueue();
+  </script>
+</body>
+</html>
