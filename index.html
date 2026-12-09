@@ -152,8 +152,8 @@
     const sheetCsvInput = document.getElementById('sheetCsvUrl');
     const settingsPanel = document.getElementById('settingsPanel');
 
-    webhookInput.value = localStorage.getItem('tb_webhook_url') || 'https://myinstance1304.app.n8n.cloud/webhook-test/your-path';
-    sheetCsvInput.value = localStorage.getItem('tb_sheet_csv_url') || '';
+    webhookInput.value = localStorage.getItem('tb_webhook_url') || 'https://myinstance1304.app.n8n.cloud/webhook/generate-ad';
+    sheetCsvInput.value = localStorage.getItem('tb_sheet_csv_url') || 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTKUZGtEQlO0LzwK9tC0ocmNBI4tg1UteS7kdgp9SAhPFdE74IODi76mYVhUrHxB1HesFm5WE9ZfxUi/pub?gid=2021786192&single=true&output=csv';
 
     document.getElementById('settingsToggle').addEventListener('click', () => {
       settingsPanel.classList.toggle('hidden');
